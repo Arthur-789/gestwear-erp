@@ -310,8 +310,13 @@ def listar_vendas(
     data_inicio: date | None = None,
     data_fim: date | None = None,
     limite: int = 500,
+    usuario_id: int | None = None,
 ) -> list[dict]:
+    """Lista vendas. Com usuario_id, só as registradas por esse usuário."""
     condicoes, params = [], []
+    if usuario_id is not None:
+        condicoes.append("v.usuario_id = %s")
+        params.append(usuario_id)
     if cliente_id is not None:
         condicoes.append("v.cliente_id = %s")
         params.append(cliente_id)
@@ -342,11 +347,32 @@ def listar_vendas(
     )
 
 
-def buscar_venda(venda_id: int) -> dict | None:
+def resumo_periodo(inicio: date, fim: date, usuario_id: int | None = None) -> dict:
+    """Faturamento, número de vendas e ticket médio do período (datas inclusivas, fuso da loja)."""
+    params: list = [inicio, fim]
+    filtro_usuario = ""
+    if usuario_id is not None:
+        filtro_usuario = "AND usuario_id = %s"
+        params.append(usuario_id)
+    linha = fetch_one(
+        f"""
+        SELECT COALESCE(SUM(valor_total), 0) AS faturamento, COUNT(*) AS num_vendas
+          FROM vendas
+         WHERE (data_venda AT TIME ZONE 'America/Recife')::date BETWEEN %s AND %s
+           {filtro_usuario}
+        """,
+        params,
+    )
+    ticket = linha["faturamento"] / linha["num_vendas"] if linha["num_vendas"] else Decimal("0")
+    return {**linha, "ticket_medio": ticket}
+
+
+def buscar_venda(venda_id: int, usuario_id: int | None = None) -> dict | None:
+    """Detalhe da venda. Com usuario_id, só retorna se a venda foi registrada por esse usuário."""
     venda = fetch_one(
         """
         SELECT v.id, v.data_venda, v.subtotal, v.desconto, v.valor_total, v.forma_pagamento,
-               v.num_parcelas, v.observacao, c.nome AS cliente, u.nome AS usuario
+               v.num_parcelas, v.observacao, v.usuario_id, c.nome AS cliente, u.nome AS usuario
           FROM vendas v
           LEFT JOIN clientes c ON c.id = v.cliente_id
           JOIN usuarios u ON u.id = v.usuario_id
@@ -354,7 +380,7 @@ def buscar_venda(venda_id: int) -> dict | None:
         """,
         (venda_id,),
     )
-    if not venda:
+    if not venda or (usuario_id is not None and venda["usuario_id"] != usuario_id):
         return None
     venda["itens"] = fetch_all(
         """

@@ -60,6 +60,7 @@ Objetivos específicos:
 | Vendas | Venda de balcão com carrinho; desconto; pagamento em dinheiro, Pix, débito e crédito (até 12x); baixa de estoque e lançamento financeiro automáticos; histórico e detalhe |
 | Operacional | Trocas e devoluções sobre vendas dos últimos 30 dias; retorno ao estoque conforme o motivo; estorno ou cobrança da diferença |
 | Financeiro | Contas a pagar (inclusive despesas avulsas parceladas); contas a receber; caixa e bancos; extrato; fluxo de caixa realizado e projetado; conciliação |
+| Página inicial | Resumo de vendas do dia e do mês, atalhos por perfil, alertas de reposição, últimas vendas e, para a gestão, situação financeira e de compras; situação do sistema para o administrador |
 | Business Intelligence | Dashboard com cinco abas, filtro de período, comparação com o período anterior e análises temporais, comparativas e gerenciais |
 
 **Limites do escopo (não implementado):**
@@ -613,13 +614,15 @@ Toda venda baixa o estoque e lança o financeiro na mesma transação. Custo e m
 |---|---|---|
 | RN36 | Só entram e-mails cadastrados e ativos em `usuarios`, autenticados pela conta Google | Quem tem conta Google não entra automaticamente: o gestor decide quem acessa |
 | RN37 | Toda operação grava o usuário responsável e o momento | Rastreabilidade e responsabilização |
+| RN38 | O Vendedor consulta apenas as vendas e as trocas e devoluções que ele mesmo registrou. Não vê o nome dos demais vendedores nem a conta financeira das parcelas, e a página inicial mostra a ele só os seus números de venda. O filtro é aplicado na camada de serviços, não apenas na tela | Princípio do menor privilégio: o faturamento total da loja e o desempenho dos colegas são informações de gestão, e o vendedor só precisa acompanhar o próprio trabalho |
 
 **Permissões por perfil**
 
 | Funcionalidade | Admin | Gerente | Vendedor |
 |---|---|---|---|
 | Dashboard BI | Sim | Sim | Não |
-| Vendas, trocas e devoluções | Sim | Sim | Sim |
+| Vendas, trocas e devoluções: registrar | Sim | Sim | Sim |
+| Vendas, trocas e devoluções: histórico | Todos os registros | Todos os registros | Somente os próprios |
 | Desconto acima de 10% | Sim | Sim | Não |
 | Clientes (cadastro e consulta) | Sim | Sim | Sim |
 | Produtos | Cadastro e consulta | Cadastro e consulta | Somente consulta (sem custos) |
@@ -629,6 +632,8 @@ Toda venda baixa o estoque e lança o financeiro na mesma transação. Custo e m
 | Estoque: ajuste de inventário | Sim | Sim | Não |
 | Financeiro | Sim | Sim | Não |
 | Usuários | Sim | Não | Não |
+| Página inicial: resumo financeiro, contas vencidas e pedidos de compra | Sim | Sim | Não |
+| Página inicial: situação do sistema (banco de dados) | Sim | Não | Não |
 
 O Vendedor não vê custos nem margens.
 
@@ -653,7 +658,7 @@ O Vendedor não vê custos nem margens.
 | Venda parcelada e inadimplência | RN19 a RN22, RN31 (parcelas, cliente obrigatório, vencimentos e situação vencida) |
 | Trocas e devoluções que bagunçam estoque e caixa | RN23 a RN29 (prazo, limite, rateio do desconto, motivo, estorno e diferença) |
 | Controle do caixa e das dívidas | RN30 a RN35 (baixa única, saldo auditável, projeção e conciliação) |
-| Quem fez o quê | RN36, RN37 e a matriz de permissões |
+| Quem fez o quê e quem pode ver o quê | RN36 a RN38 e a matriz de permissões |
 
 ---
 

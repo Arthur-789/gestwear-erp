@@ -21,7 +21,7 @@ def exibir_mensagens() -> None:
         _EXIBIDORES[tipo](escapar_markdown(texto))
 
 
-def _tema_escuro() -> bool:
+def tema_escuro() -> bool:
     try:
         return st.context.theme.type == "dark"
     except Exception:
@@ -30,7 +30,7 @@ def _tema_escuro() -> bool:
 
 def logo_marca(largura: int = 240) -> None:
     """Logo da marca, na versão adequada ao tema (claro ou escuro) em uso."""
-    arquivo = "logo_escuro.svg" if _tema_escuro() else "logo_claro.svg"
+    arquivo = "logo_escuro.svg" if tema_escuro() else "logo_claro.svg"
     st.image(str(ASSETS / arquivo), width=largura)
 
 

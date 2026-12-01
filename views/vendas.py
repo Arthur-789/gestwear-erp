@@ -16,6 +16,8 @@ from utils.ui import avisar_apos_recarregar, cabecalho, exibir_mensagens
 
 usuario = usuario_atual()
 pode_ver_custo = usuario["perfil"] in PERFIS_GESTAO
+# Quem não é da gestão consulta apenas as próprias vendas, sem dados de contas financeiras.
+somente_do_usuario = None if pode_ver_custo else usuario["id"]
 
 cabecalho("Vendas", "vendas")
 exibir_mensagens()
@@ -218,7 +220,7 @@ with abas[1]:
     data_ate = f4.date_input("Venda até", value=None, format="DD/MM/YYYY", key="vend_ate")
 
     limite = 500
-    lista = vendas.listar_vendas(filtro_cliente, filtro_forma, data_de, data_ate, limite)
+    lista = vendas.listar_vendas(filtro_cliente, filtro_forma, data_de, data_ate, limite, somente_do_usuario)
     if not lista:
         st.info("Nenhuma venda encontrada.")
     else:
@@ -243,7 +245,7 @@ with abas[1]:
                         "Desconto": fmt_brl(v["desconto"]),
                         "Total": fmt_brl(v["valor_total"]),
                         "Pagamento": vendas.rotulo_pagamento(v["forma_pagamento"], v["num_parcelas"]),
-                        "Vendedor": v["usuario"],
+                        **({"Vendedor": v["usuario"]} if pode_ver_custo else {}),
                     }
                     for v in lista
                 ]
@@ -265,7 +267,7 @@ with abas[1]:
             ),
             key="venda_detalhe",
         )
-        venda = vendas.buscar_venda(venda_id)
+        venda = vendas.buscar_venda(venda_id, somente_do_usuario)
 
         colunas_resumo = st.columns(4 if pode_ver_custo else 3)
         colunas_resumo[0].metric("Total", fmt_brl_md(venda["valor_total"]))
@@ -281,7 +283,8 @@ with abas[1]:
                 delta_color="off", delta_arrow="off",
             )
         st.caption(
-            f"Cliente: {venda['cliente'] or 'Consumidor final'} | Vendedor: {venda['usuario']}"
+            f"Cliente: {venda['cliente'] or 'Consumidor final'}"
+            + (f" | Vendedor: {venda['usuario']}" if pode_ver_custo else "")
             + (f" | Desconto: {fmt_brl_md(venda['desconto'])}" if venda["desconto"] else "")
             + (f" | Observação: {venda['observacao']}" if venda["observacao"] else "")
         )
@@ -314,7 +317,7 @@ with abas[1]:
                             "Vencimento": fmt_data(p["data_vencimento"]),
                             "Situação": situacao_parcela(p),
                             "Recebida em": fmt_datahora(p["data_recebimento"]),
-                            "Conta": p["conta"] or "-",
+                            **({"Conta": p["conta"] or "-"} if pode_ver_custo else {}),
                         }
                         for p in venda["parcelas"]
                     ]

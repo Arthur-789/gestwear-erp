@@ -342,8 +342,13 @@ def listar(
     data_inicio: date | None = None,
     data_fim: date | None = None,
     limite: int = 500,
+    usuario_id: int | None = None,
 ) -> list[dict]:
+    """Lista trocas e devoluções. Com usuario_id, só as registradas por esse usuário."""
     condicoes, params = [], []
+    if usuario_id is not None:
+        condicoes.append("t.usuario_id = %s")
+        params.append(usuario_id)
     if tipo:
         condicoes.append("t.tipo = %s")
         params.append(tipo)
@@ -373,12 +378,13 @@ def listar(
     )
 
 
-def buscar(troca_id: int) -> dict | None:
+def buscar(troca_id: int, usuario_id: int | None = None) -> dict | None:
+    """Detalhe da operação. Com usuario_id, só retorna se ela foi registrada por esse usuário."""
     troca = fetch_one(
         """
         SELECT t.id, t.venda_id, t.tipo, t.motivo, t.data, t.valor_devolvido, t.valor_novos,
                t.valor_diferenca, t.forma_pagamento_diferenca, t.observacao,
-               v.data_venda, c.nome AS cliente, u.nome AS usuario
+               t.usuario_id, v.data_venda, c.nome AS cliente, u.nome AS usuario
           FROM trocas_devolucoes t
           JOIN vendas v ON v.id = t.venda_id
           LEFT JOIN clientes c ON c.id = v.cliente_id
@@ -387,7 +393,7 @@ def buscar(troca_id: int) -> dict | None:
         """,
         (troca_id,),
     )
-    if not troca:
+    if not troca or (usuario_id is not None and troca["usuario_id"] != usuario_id):
         return None
     troca["devolvidos"] = fetch_all(
         """

@@ -16,6 +16,8 @@ from utils.ui import avisar_apos_recarregar, cabecalho, exibir_mensagens
 
 usuario = usuario_atual()
 pode_ver_custo = usuario["perfil"] in PERFIS_GESTAO
+# Quem não é da gestão consulta apenas as próprias solicitações no histórico.
+somente_do_usuario = None if pode_ver_custo else usuario["id"]
 
 cabecalho("Trocas e devoluções", "trocas")
 exibir_mensagens()
@@ -243,7 +245,7 @@ with abas[1]:
     data_ate = f4.date_input("Até", value=None, format="DD/MM/YYYY", key="oper_ate")
 
     limite = 500
-    lista = oper.listar(filtro_tipo, filtro_motivo, data_de, data_ate, limite)
+    lista = oper.listar(filtro_tipo, filtro_motivo, data_de, data_ate, limite, somente_do_usuario)
     if not lista:
         st.info("Nenhuma troca ou devolução encontrada.")
     else:
@@ -292,7 +294,7 @@ with abas[1]:
             ),
             key="oper_detalhe",
         )
-        troca = oper.buscar(troca_id)
+        troca = oper.buscar(troca_id, somente_do_usuario)
 
         perda = sum(
             (d["quantidade"] * d["custo_unitario"] for d in troca["devolvidos"] if not d["retorna_estoque"]),
