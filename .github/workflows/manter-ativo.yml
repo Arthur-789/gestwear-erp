@@ -1,0 +1,62 @@
+# Mantém o sistema ativo: evita a pausa do Supabase (1 semana sem atividade)
+# e a hibernação do Streamlit Community Cloud (12 horas sem visitas).
+#
+# Para DESATIVAR: aba Actions do repositório > "Manter ativo" > menu "..." > "Disable workflow".
+# Para reativar, o mesmo menu (Enable workflow). Não é preciso apagar nada.
+#
+# Segredos necessários (Settings > Secrets and variables > Actions):
+#   DATABASE_URL  mesma URI do Session pooler usada em [database] url do secrets.toml
+#   APP_URL       endereço do app, ex.: https://nome-do-app.streamlit.app
+name: Manter ativo
+
+on:
+  schedule:
+    - cron: "17 */6 * * *" # a cada 6 horas (UTC)
+  workflow_dispatch: # permite rodar manualmente pela aba Actions
+
+permissions:
+  contents: read
+
+jobs:
+  banco:
+    name: Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install "psycopg[binary]"
+      - run: python scripts/manter_ativo.py banco
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+  app:
+    name: Streamlit Cloud
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: python scripts/manter_ativo.py app
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+
+  agendamento:
+    name: Renovar agendamento
+    # O GitHub desativa agendamentos de repositórios públicos sem atividade por 60 dias.
+    # Reativar o próprio workflow reinicia essa contagem.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow enable manter-ativo.yml --repo "$GITHUB_REPOSITORY"
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
