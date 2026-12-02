@@ -17,6 +17,8 @@ Documentação do sistema GestWear ERP, organizada em duas partes:
 **Parte 2: Business Intelligence**
 1. [Descrição dos indicadores](#parte-2-1-descrição-dos-indicadores)
 
+A análise dos dados exibidos no dashboard (itens 2 e 3 da Documentação 2: análise dos resultados e recomendações) está em [ANALISE_DADOS.md](ANALISE_DADOS.md), pois depende dos dados carregados no banco.
+
 ---
 
 # Parte 1: Documentação do sistema (ERP)

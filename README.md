@@ -26,7 +26,7 @@ Sistema de informação para uma loja de roupas, com ERP simplificado (cadastros
 | Financeiro | Contas a pagar e a receber, caixa e bancos, fluxo de caixa e conciliação |
 | Business Intelligence | Dashboard com indicadores, rankings e análises temporais, comparativas e gerenciais |
 
-A descrição completa do sistema, do modelo de dados, das regras de negócio e dos indicadores está em [`documentacao/DOCUMENTACAO.md`](documentacao/DOCUMENTACAO.md).
+A descrição completa do sistema, do modelo de dados, das regras de negócio e dos indicadores está em [`documentacao/DOCUMENTACAO.md`](documentacao/DOCUMENTACAO.md). A análise dos dados de demonstração e as recomendações estão em [`documentacao/ANALISE_DADOS.md`](documentacao/ANALISE_DADOS.md).
 
 ## Estrutura do projeto
 
